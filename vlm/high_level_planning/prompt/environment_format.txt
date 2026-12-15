@@ -1,26 +1,49 @@
 [user]
-Information about environments is given as python dictionary. Example:
+Information about the filming environment and live sensor state is provided as a JSON/Python dictionary. Example:
 """
 "environment": {
+    "task_id": "20261228_B_BLIND001",
+    "route": "desktop_B",
+    "capture_source": "smartphone_camera",
+    "compute_device": "qualcomm_mobile",
+    "actuator_type": "desktop_2dof_gimbal",
+    "product_box_id": "PUBLIC-SAMPLE-A",
     "objects": [
-        "<cup>",
-        "<lab_table>",
-        "<office_table>"
+        "<product_box>",
+        "<front_logo_face>",
+        "<right_texture_face>",
+        "<turntable_or_stage>"
     ],
-    "object_properties": {
-        "<cup>": ["GRABBABLE"],
-        "<lab_table>":[],
-        "<office_table>":[]
-  }
+    "camera_state": {
+        "connected": true,
+        "permission_granted": true,
+        "recording": false,
+        "current_viewpoint": "front_A",
+        "front_normal_angle_deg": 8.5,
+        "azimuth_delta_deg": 0.0,
+        "digital_zoom_ratio": 1.0,
+        "comm_status": "ok"
+    },
+    "target_state": {
+        "visible": true,
+        "in_center_60x60": true,
+        "center_hit_rate": 0.91,
+        "sharpness_laplacian": 78.4,
+        "confidence": 0.89,
+        "track_id": "box_01",
+        "occluded": false,
+        "front_logo_readable_sec": 0.0,
+        "right_texture_readable_sec": 0.0
+    },
+    "verified_clips": []
 }
-
 """
-- A key of "objects" denotes the list of objects or locations.
-- A key of "object_properties" denotes properties of the objects in the environment. Properties are nesessary to select appropriate actions.
-Object has the following properties:
-- GRABBABLE: If an object has this attribute, it can be potentially grabbed by the robot. Thus, this attribute is static.
-- BEING_GRABBED: If an object has this attribute, it is being held by the robot. Thus, this attribute is dynamic.
-"""
+Key constraints encoded in the environment:
+- `route`: Must be respected strictly (`desktop_B` uses `verify_composition -> composition_ready`; `mobile_A` / `lowcost_C` use `move_to_viewpoint -> accepted -> arrived`).
+- `camera_state.comm_status`: If `"timeout"`, `"serial_timeout"`, `"disconnected"`, or `permission_granted == false`, recording MUST be blocked.
+- `camera_state.digital_zoom_ratio`: Must remain `<= 1.15` (digital cropping cannot substitute for physical viewpoint change `azimuth_delta_deg >= 25.0`).
+- `target_state.in_center_60x60`: Target center `(cx, cy)` lies in `x in [0.20W, 0.80W]` and `y in [0.20H, 0.80H]`.
+- `verified_clips`: Only clips produced under the CURRENT `task_id` and verified by `verify_outcome -> verified_pass` may enter `edit_clip`. Historical clips are strictly forbidden.
 -------------------------------------------------------
 The texts above are part of the overall instruction. Do not start working yet:
 [assistant]

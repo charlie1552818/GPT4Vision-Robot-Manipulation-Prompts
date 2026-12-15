@@ -1,62 +1,54 @@
-# GPT4Vision-Robot-Manipulation-Prompts
-This repository provides the sample code designed to interpret human demonstration videos and convert them into high-level tasks for robots. Our [Applied Robotics Research Group](https://www.microsoft.com/en-us/research/group/applied-robotics-research/) believes that this mechanism will serve as an effective interface for humans to instruct humanoid and industrial robots, for example, through the [Learning-from-Observation](https://www.microsoft.com/en-us/research/project/interactive-learning-from-observation/) framework.
-The prompts are designed for easy customization and seamless integration with existing robot control and visual recognition systems.
-For more information, please visit our [project page](https://microsoft.github.io/GPT4Vision-Robot-Manipulation-Prompts/) and our paper, [GPT-4V(ision) for Robotics: Multimodal Task Planning from Human Demonstration](https://arxiv.org/abs/2311.12015).
-Please note that this repository only contains the sample code for task recognition using GPT-4V. It does not include mechanisms for [incorporating user feedback](https://github.com/microsoft/ChatGPT-Robot-Manipulation-Prompts) or [classical vision systems](https://github.com/microsoft/analyzer-for-robot-teaching-demonstrations) to recognize affordances from videos. For those components, please explore other repositories we have provided.
-### Overview of the pipeline:
-![LfO pipeline](./src/pipeline.jpg)
+# GPT4Vision-Robot-Manipulation-Prompts → Embodied Filming Robot Edition
 
-## How to use
-We have confirmed that the sample codes work with python 3.9.12 and 3.12.2
-### If you use Azure OpenAI, set these environmental variables
-- AZURE_OPENAI_DEPLOYMENT_NAME
-- AZURE_OPENAI_ENDPOINT
-- AZURE_OPENAI_API_KEY
-### If you use OpenAI, set this environmental variable
-- OPENAI_API_KEY
+> Forked from [`microsoft/GPT4Vision-Robot-Manipulation-Prompts`](https://github.com/microsoft/GPT4Vision-Robot-Manipulation-Prompts) (Wake et al., IEEE RA-L 2024) and adapted for the **309 Studio Embodied Filming Robot (`desktop_B` / `mobile_A` / `lowcost_C`)** and [**Filming Robot QA Studio**](https://charlie1552818.github.io/filming-robot-qa-studio/?view=planner).
 
-### Install dependencies
+## What Changed vs. Microsoft Upstream
+
+| Upstream Module | Original Household Manipulation Design | Adapted Embodied Filming Robot Design (`v1.1.0`) |
+| :--- | :--- | :--- |
+| **`vlm/video_analyzer.py`** | Recognizes human hand `Grab/PickUp/Put` demos; deprecated `gpt-4-vision-preview` + legacy `{"image": ...}` payload | Diagnoses `front_logo` / `right_texture` readability, `60%×60%` framing drift, occlusion & blur; modern `image_url` Vision API + `OPENAI_BASE_URL` + `--mock` |
+| **`vlm/scene_analyzer.py`** | Generic `GRABBABLE` / `on()` / `inside()` dictionary (`max_tokens=200`) | Structured filming telemetry JSON (`route`, `camera_state`, `target_state`, `front_normal_angle_deg`, `azimuth_delta_deg`, `digital_zoom_ratio`, `scene_risks`) |
+| **`vlm/high_level_planning/prompt/*`** | `Grab`, `MoveHand`, `Release`, `PickUp`, `Put`, `SlideOpen`, `RotateOpen` | 8 contract-locked actions matching `W1_team_data_contract.json`: `move_to_viewpoint`, `verify_composition`, `record_clip`, `stop_record`, `fetch_clip`, `verify_outcome`, `edit_clip`, `abort_run` |
+| **`vlm/high_level_planning/task_planner.py`** | Open-loop: blindly sets `self.environment = json_dict["environment_after"]`; `temperature=2.0`; broken `reset_history` indentation | **Planning / Verification / Completion Separation**: validates route & fault gates, outputs measurable `expected_postconditions`, reconciles via `reconcile_with_verification()` to block False-Positive Completions (`FLT-09`), and compiles `agent_events.json` + `edit_manifest.json` |
+| **`example.py` + `tests/`** | Single open-loop script | Route-aware CLI (`--route desktop_B|mobile_A|lowcost_C`, `--inject_fault none|timeout|verify_fail`, `--mock`) + automated `unittest` suite |
+
+## Quick Start
+
 ```bash
-> pip install -r requirements.txt
+# 1. Run automated verification suite (offline, zero API tokens required)
+python -m unittest discover -s tests -v
+
+# 2. Generate desktop_B closed-loop plan + QA Studio contract artifacts offline
+python example.py --mock --route desktop_B --task_id 20261228_B_PLAN001 --name sample
+
+# 3. Generate mobile_A autonomous relocation plan
+python example.py --mock --route mobile_A --task_id 20261228_A_PLAN001 --name mobile_demo
+
+# 4. Simulate FLT-10 serial_timeout blocking and FLT-09 verified_fail recovery
+python example.py --mock --route desktop_B --inject_fault timeout --name fault_timeout
+python example.py --mock --route desktop_B --inject_fault verify_fail --name fault_verify_recover
+
+# 5. Live VLM inference (OpenAI, Azure OpenAI, or Alterdo / OpenAI-compatible gateway)
+# Set OPENAI_API_KEY, optional OPENAI_BASE_URL, OPENAI_MODEL=gpt-4o
+python example.py sample_video/sample.mp4 --route desktop_B --task_id 20261228_B_LIVE001
 ```
 
-### Run the sample code
-```bash
-python example.py sample_video/sample.mp4 --use_azure
-```
-We assume that the video path refers to a mp4 file of human demonstrating something. Add the --use_azure option if you use Azure OpenAI instead onf OpenAI
+## Live Reading & Audit Integration
 
-## Bibliography
-```
+All modified prompts, code diffs, and compiled plans can be inspected and audited online in [**Filming Robot QA Studio (`?view=planner`)**](https://charlie1552818.github.io/filming-robot-qa-studio/?view=planner).
+
+## Upstream Attribution
+
+Based on Microsoft Research Applied Robotics Research Group's work:
+```bibtex
 @article{wake2024gpt,
   author={Wake, Naoki and Kanehira, Atsushi and Sasabuchi, Kazuhiro and Takamatsu, Jun and Ikeuchi, Katsushi},
-  journal={IEEE Robotics and Automation Letters}, 
-  title={GPT-4V(ision) for Robotics: Multimodal Task Planning From Human Demonstration}, 
+  journal={IEEE Robotics and Automation Letters},
+  title={GPT-4V(ision) for Robotics: Multimodal Task Planning From Human Demonstration},
   year={2024},
   volume={9},
   number={11},
   pages={10567--10574},
-  doi={10.1109/LRA.2024.3477090}}
+  doi={10.1109/LRA.2024.3477090}
+}
 ```
-
-## Contributing
-
-This project welcomes contributions and suggestions.  Most contributions require you to agree to a
-Contributor License Agreement (CLA) declaring that you have the right to, and actually do, grant us
-the rights to use your contribution. For details, visit https://cla.opensource.microsoft.com.
-
-When you submit a pull request, a CLA bot will automatically determine whether you need to provide
-a CLA and decorate the PR appropriately (e.g., status check, comment). Simply follow the instructions
-provided by the bot. You will only need to do this once across all repos using our CLA.
-
-This project has adopted the [Microsoft Open Source Code of Conduct](https://opensource.microsoft.com/codeofconduct/).
-For more information see the [Code of Conduct FAQ](https://opensource.microsoft.com/codeofconduct/faq/) or
-contact [opencode@microsoft.com](mailto:opencode@microsoft.com) with any additional questions or comments.
-
-## Trademarks
-
-This project may contain trademarks or logos for projects, products, or services. Authorized use of Microsoft 
-trademarks or logos is subject to and must follow 
-[Microsoft's Trademark & Brand Guidelines](https://www.microsoft.com/en-us/legal/intellectualproperty/trademarks/usage/general).
-Use of Microsoft trademarks or logos in modified versions of this project must not cause confusion or imply Microsoft sponsorship.
-Any use of third-party trademarks or logos are subject to those third-party's policies.

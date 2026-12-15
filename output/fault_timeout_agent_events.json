@@ -1,0 +1,35 @@
+[
+  {
+    "timestamp_sec": 0.2,
+    "action": "verify_composition",
+    "state": "requested",
+    "meta": {
+      "task_id": "20261228_B_FLT10",
+      "route": "desktop_B"
+    }
+  },
+  {
+    "timestamp_sec": 1.6,
+    "action": "verify_composition",
+    "state": "serial_timeout",
+    "meta": {
+      "link": "esp32_udp_or_usb"
+    }
+  },
+  {
+    "timestamp_sec": 1.8,
+    "action": "abort_run",
+    "state": "pending_confirm",
+    "meta": {
+      "recording_blocked": true
+    }
+  },
+  {
+    "timestamp_sec": 2.0,
+    "action": "abort_run",
+    "state": "failed",
+    "meta": {
+      "reason": "serial_timeout_pending_confirm"
+    }
+  }
+]

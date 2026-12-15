@@ -1,32 +1,46 @@
 [user]
-Necessary and sufficient human actions are defined as follows:
+Necessary and sufficient embodied filming robot actions (aligned 1-to-1 with `W1_team_data_contract.json` v1.1.0) are defined as follows:
 """
-"ROBOT ACTION LIST"
-Grab(arg1): Take hold of arg1.
-Preconditions: Arg1 is in a reachable distance. No object is held (i.e., BEING_GRABBED)
-Postconditions: Arg1 is held (i.e., BEING_GRABBED).
+"FILMING ROBOT ACTION LIST"
+move_to_viewpoint(viewpoint_id, target_azimuth_deg):
+  Relocate chassis/arm to `viewpoint_id` (`"front_A"` or `"right_B"`) achieving `target_azimuth_deg` (e.g., `0` for front, `35` for right side with delta >= 25 deg).
+  Preconditions: `route` is `"mobile_A"` or `"lowcost_C"`; `comm_status == "ok"`. FORBIDDEN to forge `arrived` on `"desktop_B"`.
+  Postconditions (must be confirmed by hardware receipt): Receives `accepted` first, then waits for `arrived`. If `timeout` or `serial_timeout` occurs, transitions to `pending_confirm` and blocks `record_clip`. If viewpoint is invalid, transitions to `rejected` and blocks `record_clip`.
 
-MoveHand(arg1): Move a robot hand closer to arg1 to allow any actions to arg1. Arg 1 is a description of the hand's destination. For example, "near the table" or "above the box".
+verify_composition(view_role, min_center_hit_rate, min_sharpness):
+  Run on-device vision tracker on the Qualcomm compute phone to confirm `<product_box>` is visible, stable inside the central 60%x60% safe zone (`min_center_hit_rate >= 0.80`), sharp (`min_sharpness >= 45.0`), and uncropped (`digital_zoom_ratio <= 1.15`) for `view_role` (`"front_logo"` or `"right_texture"`).
+  Preconditions: `camera_state.connected == true` and `camera_state.permission_granted == true`.
+  Postconditions (must be confirmed by tracker receipt): Emits `composition_ready` (required before `record_clip` on `desktop_B`) or `rejected` / `target_lost`.
 
-Release(arg1): Release arg1.
-Preconditions: Arg1 is being held (i.e., BEING_GRABBED).
-Postconditions: Arg1 is released (i.e., not BEING_GRABBED).
+record_clip(view_role, target_duration_sec):
+  Command capture endpoint (`smartphone_camera` or `industrial_camera`) to start recording raw footage for `view_role` (`"front_logo"` or `"right_texture"`) with target duration (typically `6.0` to `8.0` seconds so final 2-clip edit lands in `10-20s`).
+  Preconditions: No active fatal fault (`permission_denied`, `disconnected`, unresolved `timeout`/`serial_timeout`, `rejected` viewpoint). On `desktop_B`, `composition_ready` MUST be true. On `mobile_A`/`lowcost_C`, `arrived` MUST be true (`accepted` alone is forbidden).
+  Postconditions: Capture endpoint returns `recording` receipt.
 
-PickUp(arg1): Lift arg1.
-Preconditions: Arg1 is being held (i.e., BEING_GRABBED).
-Postconditions: Arg1 is being held (i.e., BEING_GRABBED).
+stop_record(view_role):
+  Stop active capture for `view_role` and flush the raw MP4 file into the current `task_id` run directory.
+  Preconditions: `camera_state.recording == true`.
+  Postconditions: Capture endpoint returns `stopped` receipt with non-empty file path.
 
-Put(arg1, arg2): Place arg1 on arg2.
-Preconditions: Arg1 is being held (i.e., BEING_GRABBED).
-Postconditions: Arg1 is being held (i.e., BEING_GRABBED).
+fetch_clip(clip_id, source_task_id):
+  Retrieve the newly recorded raw MP4 clip from the capture device and verify `source_task_id == current task_id` and `ffprobe` decodability.
+  Preconditions: Clip was stopped cleanly in the current run (`source_task_id == task_id`). Reusing any historical clip from another task_id is STRICTLY FORBIDDEN.
+  Postconditions: Local raw clip is available for independent verification and editing.
 
-SlideOpen(arg1): Open something by linearly moving arg1.
-Preconditions: Arg1 is being held (i.e., BEING_GRABBED).
-Postconditions: Arg1 is being held (i.e., BEING_GRABBED).
+verify_outcome(view_role, min_readable_sec):
+  Independent sensor/QA verification gate (separates Planning from Completion Determination). Checks actual MP4 decodability, continuous readable duration `>= min_readable_sec` (`2.0s`), sharpness `>= 45.0`, center hit rate `>= 0.80`, and zoom ratio `<= 1.15`.
+  Preconditions: Raw clip fetched for `view_role`.
+  Postconditions: Returns `verified_pass` or `verified_fail`. On `verified_fail`, planner MUST NOT claim `completed`; it must replan/re-shoot that `view_role` or call `abort_run`.
 
-RotateOpen(arg1): Open something by moving arg1 along an arc.
-Preconditions: Arg1 is being held (i.e., BEING_GRABBED).
-Postconditions: Arg1 is being held (i.e., BEING_GRABBED).
+edit_clip(clip_order):
+  Trim and concatenate verified clips strictly in `clip_order` (`["front_logo", "right_texture"]`), write traceable `edit_manifest.json`, and verify `final_output.mp4` is decodable with duration in `10-20s`.
+  Preconditions: Both `"front_logo"` and `"right_texture"` clips passed `verify_outcome -> verified_pass` under the current `task_id`.
+  Postconditions: Emits `final_output.mp4` and `edit_manifest.json`.
+
+abort_run(reason):
+  Safely halt execution and log explicit failure state when blocked by unrecoverable fault (`permission_denied`, unresolved `timeout`/`serial_timeout`, `invalid_viewpoint`, `disconnected`, or exhausted retries after `verified_fail`).
+  Preconditions: Unrecoverable fault or gate violation detected.
+  Postconditions: Terminal state is `failed` or `pending_confirm` (NEVER `completed`).
 """
 -------------------------------------------------------
 The texts above are part of the overall instruction. Do not start working yet:

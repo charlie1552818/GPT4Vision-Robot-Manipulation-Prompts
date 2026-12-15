@@ -1,0 +1,24 @@
+{
+  "task_id": "20261228_B_PLAN001",
+  "output_path": "final_output.mp4",
+  "clips": [
+    {
+      "clip_id": "clip_01_front",
+      "source_task_id": "20261228_B_PLAN001",
+      "source_file": "raw_clips/20261228_B_PLAN001_front.mp4",
+      "view_role": "front_logo",
+      "start_sec": 0.5,
+      "end_sec": 6.5,
+      "reason": "Independently verified >=2.0s sharp front_logo segment from hierarchical VLM plan"
+    },
+    {
+      "clip_id": "clip_02_side",
+      "source_task_id": "20261228_B_PLAN001",
+      "source_file": "raw_clips/20261228_B_PLAN001_side.mp4",
+      "view_role": "right_texture",
+      "start_sec": 0.5,
+      "end_sec": 6.5,
+      "reason": "Independently verified >=2.0s sharp right_texture segment from hierarchical VLM plan"
+    }
+  ]
+}

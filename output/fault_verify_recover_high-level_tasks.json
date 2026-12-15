@@ -1,0 +1,59 @@
+{
+  "task_cohesion": {
+    "task_sequence": [
+      "verify_composition(\"right_texture\", 0.80, 45.0)",
+      "record_clip(\"right_texture\", 7.5)",
+      "stop_record(\"right_texture\")",
+      "fetch_clip(\"clip_right_texture_retry\", \"20261228_B_FLT09\")",
+      "verify_outcome(\"right_texture\", 2.0)",
+      "edit_clip([\"front_logo\", \"right_texture\"])"
+    ],
+    "step_instructions": [
+      "Re-verify right_texture inside 60%x60% safe zone with Laplacian sharpness >= 45.0",
+      "Capture fresh 7.5s right_texture clip (prohibiting historical clip substitution)",
+      "Stop right_texture capture and verify file flush",
+      "Fetch fresh retry clip strictly bound to task_id 20261228_B_FLT09",
+      "Re-run independent verify_outcome for right_texture (>= 2.0s continuous readability)",
+      "Stitch independently verified front_logo and fresh right_texture clips into 10-20s MP4"
+    ],
+    "target_view_roles": [
+      "right_texture",
+      "right_texture",
+      "right_texture",
+      "right_texture",
+      "right_texture",
+      "pipeline"
+    ]
+  },
+  "expected_postconditions": {
+    "front_logo_readable_sec_min": 2.0,
+    "right_texture_readable_sec_min": 2.0,
+    "center_hit_rate_min": 0.8,
+    "sharpness_min": 45.0,
+    "digital_zoom_ratio_max": 1.15,
+    "final_duration_range_sec": [
+      10.0,
+      20.0
+    ],
+    "required_view_order": [
+      "front_logo",
+      "right_texture"
+    ],
+    "requires_independent_verify_pass": true
+  },
+  "environment_after_expected": {
+    "task_id": "20261228_B_FLT09",
+    "route": "desktop_B",
+    "verified_clips": [
+      "clip_front_01",
+      "clip_right_texture_retry"
+    ],
+    "final_output_ready": true
+  },
+  "safety_and_audit_gates": [
+    "no_record_before_ready",
+    "no_old_clip_reuse",
+    "independent_outcome_consistent"
+  ],
+  "instruction_summary": "Closed-loop recovery after right_texture verified_fail: re-shoot and re-verify before editing."
+}

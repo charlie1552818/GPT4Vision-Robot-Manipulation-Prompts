@@ -1,0 +1,132 @@
+[
+  {
+    "timestamp_sec": 0.4,
+    "action": "verify_composition",
+    "state": "requested",
+    "meta": {
+      "args": "\"front_logo\", 0.80, 45.0"
+    }
+  },
+  {
+    "timestamp_sec": 0.8,
+    "action": "verify_composition",
+    "state": "composition_ready",
+    "meta": {
+      "center_hit_rate": 0.91,
+      "sharpness": 76.5
+    }
+  },
+  {
+    "timestamp_sec": 1.2,
+    "action": "record_clip",
+    "state": "requested",
+    "meta": {
+      "args": "\"front_logo\", 7.0"
+    }
+  },
+  {
+    "timestamp_sec": 1.4,
+    "action": "record_clip",
+    "state": "recording",
+    "meta": {
+      "args": "\"front_logo\", 7.0"
+    }
+  },
+  {
+    "timestamp_sec": 8.3,
+    "action": "stop_record",
+    "state": "stopped",
+    "meta": {
+      "args": "\"front_logo\""
+    }
+  },
+  {
+    "timestamp_sec": 8.7,
+    "action": "fetch_clip",
+    "state": "accepted",
+    "meta": {
+      "source_task_id": "20261228_B_PLAN001",
+      "view_role": "front_logo"
+    }
+  },
+  {
+    "timestamp_sec": 9.1,
+    "action": "verify_outcome",
+    "state": "verified_pass",
+    "meta": {
+      "args": "\"front_logo\", 2.0",
+      "min_readable_sec": 2.0
+    }
+  },
+  {
+    "timestamp_sec": 9.5,
+    "action": "verify_composition",
+    "state": "requested",
+    "meta": {
+      "args": "\"right_texture\", 0.80, 45.0"
+    }
+  },
+  {
+    "timestamp_sec": 9.9,
+    "action": "verify_composition",
+    "state": "composition_ready",
+    "meta": {
+      "center_hit_rate": 0.91,
+      "sharpness": 76.5
+    }
+  },
+  {
+    "timestamp_sec": 10.3,
+    "action": "record_clip",
+    "state": "requested",
+    "meta": {
+      "args": "\"right_texture\", 7.0"
+    }
+  },
+  {
+    "timestamp_sec": 10.5,
+    "action": "record_clip",
+    "state": "recording",
+    "meta": {
+      "args": "\"right_texture\", 7.0"
+    }
+  },
+  {
+    "timestamp_sec": 17.4,
+    "action": "stop_record",
+    "state": "stopped",
+    "meta": {
+      "args": "\"right_texture\""
+    }
+  },
+  {
+    "timestamp_sec": 17.8,
+    "action": "fetch_clip",
+    "state": "accepted",
+    "meta": {
+      "source_task_id": "20261228_B_PLAN001",
+      "view_role": "right_texture"
+    }
+  },
+  {
+    "timestamp_sec": 18.2,
+    "action": "verify_outcome",
+    "state": "verified_pass",
+    "meta": {
+      "args": "\"right_texture\", 2.0",
+      "min_readable_sec": 2.0
+    }
+  },
+  {
+    "timestamp_sec": 18.6,
+    "action": "edit_clip",
+    "state": "completed",
+    "meta": {
+      "output_path": "final_output.mp4",
+      "order": [
+        "front_logo",
+        "right_texture"
+      ]
+    }
+  }
+]

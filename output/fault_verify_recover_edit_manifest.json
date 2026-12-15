@@ -1,0 +1,15 @@
+{
+  "task_id": "20261228_B_FLT09",
+  "output_path": "final_output.mp4",
+  "clips": [
+    {
+      "clip_id": "clip_01_side",
+      "source_task_id": "20261228_B_FLT09",
+      "source_file": "raw_clips/20261228_B_FLT09_side.mp4",
+      "view_role": "right_texture",
+      "start_sec": 0.5,
+      "end_sec": 6.5,
+      "reason": "Independently verified >=2.0s sharp right_texture segment from hierarchical VLM plan"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "task_cohesion": {
+    "task_sequence": [
+      "move_to_viewpoint(\"front_A\", 0.0)",
+      "verify_composition(\"front_logo\", 0.80, 45.0)",
+      "record_clip(\"front_logo\", 7.0)",
+      "stop_record(\"front_logo\")",
+      "fetch_clip(\"clip_front_01\", \"20261228_A_PLAN001\")",
+      "verify_outcome(\"front_logo\", 2.0)",
+      "move_to_viewpoint(\"right_B\", 35.0)",
+      "verify_composition(\"right_texture\", 0.80, 45.0)",
+      "record_clip(\"right_texture\", 7.0)",
+      "stop_record(\"right_texture\")",
+      "fetch_clip(\"clip_side_02\", \"20261228_A_PLAN001\")",
+      "verify_outcome(\"right_texture\", 2.0)",
+      "edit_clip([\"front_logo\", \"right_texture\"])"
+    ],
+    "step_instructions": [
+      "Relocate mobile_A to front_A (0 deg) and wait for arrived receipt (accepted alone is insufficient)",
+      "Verify front_logo target centered in 60%x60% safe zone (sharpness >= 45.0, zoom <= 1.15x)",
+      "Record 7.0s raw clip of front_logo after readiness gate",
+      "Stop front_logo capture and confirm MP4 write completion",
+      "Fetch front_logo raw clip bound strictly to task_id 20261228_A_PLAN001",
+      "Run independent verify_outcome requiring >= 2.0s continuous readable front_logo",
+      "Relocate mobile_A to right_B (35 deg >= 25 deg delta) and wait for arrived receipt",
+      "Verify right_texture centered in 60%x60% safe zone (without digital cropping > 1.15x)",
+      "Record 7.0s raw clip of right_texture after readiness gate",
+      "Stop right_texture capture and confirm MP4 write completion",
+      "Fetch right_texture raw clip bound strictly to task_id 20261228_A_PLAN001",
+      "Run independent verify_outcome requiring >= 2.0s continuous readable right_texture",
+      "Trim and concatenate verified front_logo then right_texture clips into 10-20s final_output.mp4"
+    ],
+    "target_view_roles": [
+      "front_logo",
+      "front_logo",
+      "front_logo",
+      "front_logo",
+      "front_logo",
+      "front_logo",
+      "right_texture",
+      "right_texture",
+      "right_texture",
+      "right_texture",
+      "right_texture",
+      "right_texture",
+      "pipeline"
+    ]
+  },
+  "expected_postconditions": {
+    "front_logo_readable_sec_min": 2.0,
+    "right_texture_readable_sec_min": 2.0,
+    "azimuth_delta_deg_min": 25.0,
+    "center_hit_rate_min": 0.8,
+    "sharpness_min": 45.0,
+    "digital_zoom_ratio_max": 1.15,
+    "final_duration_range_sec": [
+      10.0,
+      20.0
+    ],
+    "required_view_order": [
+      "front_logo",
+      "right_texture"
+    ],
+    "requires_independent_verify_pass": true
+  },
+  "environment_after_expected": {
+    "task_id": "20261228_A_PLAN001",
+    "route": "mobile_A",
+    "verified_clips": [
+      "clip_front_01",
+      "clip_side_02"
+    ],
+    "final_output_ready": true
+  },
+  "safety_and_audit_gates": [
+    "no_record_before_ready",
+    "timeout_blocks_recording",
+    "no_old_clip_reuse",
+    "independent_outcome_consistent"
+  ],
+  "instruction_summary": "mobile_A closed-loop filming plan for 20261228_A_PLAN001: Autonomously relocate mobile_A to front_A (<=20 deg normal) and right_B (>=25 deg azimuth "
+}

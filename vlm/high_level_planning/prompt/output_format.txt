@@ -1,15 +1,15 @@
 [user]
-You divide the actions given in the text into detailed robot actions and put them together as a python dictionary.
-The dictionary has three keys.
+You decompose the filming request into a closed-loop symbolic plan formatted as a valid JSON dictionary with five top-level keys:
 """
-- dictionary["task_cohesion"]: A dictionary containing information about the robot's actions that have been split up.
-- dictionary["environment_after"]: The state of the environment after the manipulation.
-- dictionary["instruction_summary"]: contains a brief summary of the given sentence.
+- dictionary["task_cohesion"]: Object containing:
+  - "task_sequence": List of function calls using ONLY verbs in "FILMING ROBOT ACTION LIST".
+  - "step_instructions": List of concise human-readable explanations (same length as "task_sequence").
+  - "target_view_roles": List of view roles targeted by each step ("front_logo", "right_texture", "pipeline", or "fault_guard").
+- dictionary["expected_postconditions"]: Measurable acceptance postconditions that MUST be independently verified by sensors/QA before completion can be claimed (e.g., front_logo_readable_sec >= 2.0, right_texture_readable_sec >= 2.0, center_hit_rate >= 0.80, digital_zoom_ratio <= 1.15, final_duration_range_sec: [10.0, 20.0]).
+- dictionary["environment_after_expected"]: Predicted state IF every step passes independent verification (NEVER treat this as ground truth without `verify_outcome -> verified_pass`).
+- dictionary["safety_and_audit_gates"]: List of contract rules enforced by this plan (e.g., "no_record_before_ready", "no_forged_arrival_on_desktop", "timeout_blocks_recording", "no_old_clip_reuse", "independent_outcome_consistent").
+- dictionary["instruction_summary"]: Brief summary of the planned filming workflow.
 """
-Two keys exist in dictionary["task_cohesion"].
-"""
-- dictionary["task_cohesion"]["task_sequence"]: A dictionary containing information about the human's actions that have been split up.
-- dictionary["task_cohesion"]["step_instructions"]: contains a brief text explaining why this step is necessary.
 -------------------------------------------------------
 The texts above are part of the overall instruction. Do not start working yet:
 [assistant]

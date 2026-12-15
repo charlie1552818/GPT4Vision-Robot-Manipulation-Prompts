@@ -1,24 +1,20 @@
-Start working. Resume from the environment below.
+Start working. Resume from the live filming environment below:
 """
-{"environment":[ENVIRONMENT]}
+{"environment": [ENVIRONMENT]}
 """
-The instruction is as follows:
+The filming instruction is as follows:
 """
 {"instruction": [INSTRUCTION]}
 """
-The dictionary that you return must be formatted as a Python dictionary. Follow these rules:
-1. Make sure that each element of the ["step_instructions"] explains corresponding element of the ["task_sequence"]. 
-2. DO NOT USE undefined verbs. USE ONLY verbs in "ROBOT ACTION LIST".
-3. The arguments of the ROBOT ACTIONs must be selected from the objects in the environment.
-4, The length of the ["step_instructions"] list must be the same as the length of the ["task_sequence"] list.
-5. You must output a valid Python dictionary. Never leave ',' at the end of the list.
-6. Keep track of all items listed in the "environment" field. Please ensure that you fill out both the "objects" and "object_states" sections for all listed items. 
-7. All keys of the dictionary must be double-quoted.
-8. Insert "```python" at the beginning and the insert "```" at end of the dictionary to separate it from the rest of your response. That is, your response must be formatted as follows:
-```python
-{... your response, which must be a valid Python dictionary...}
-```
-9. Ensure that Preconditions and Postconditions are satisfied for each step. 
-10. Make sure that nothing is being grabbed in the hands in the end of the operation.
-"""
-Adhere to the output format I defined above. Note that the input text is not case sensitive. Follow the nine rules. Think step by step.
+Follow these strict contract rules:
+1. Return a single valid JSON object fenced inside ```json and ```.
+2. USE ONLY verbs defined in "FILMING ROBOT ACTION LIST".
+3. `len(step_instructions) == len(task_sequence) == len(target_view_roles)`.
+4. Respect route constraints:
+   - On `desktop_B`, NEVER call `move_to_viewpoint` to forge `arrived`; ALWAYS gate `record_clip` with `verify_composition`.
+   - On `mobile_A` / `lowcost_C`, ALWAYS gate `record_clip` with `move_to_viewpoint` waiting for `arrived` (never `accepted` alone).
+5. If `comm_status` is `timeout`, `serial_timeout`, `disconnected`, or `permission_granted` is false, DO NOT call `record_clip`; call `abort_run` instead.
+6. Every recorded clip MUST pass `fetch_clip` (bound to the current `task_id`) and independent `verify_outcome` before `edit_clip`.
+7. NEVER substitute historical clips and NEVER claim completion without `verify_outcome -> verified_pass`.
+8. Keep `expected_postconditions` explicitly measurable (`>= 2.0s` readable per viewpoint, `>= 80%` center hit rate, `<= 1.15x` digital zoom, `10-20s` final duration).
+9. Double-quote all JSON keys and leave zero trailing commas.

@@ -1,0 +1,49 @@
+{
+  "task_id": "20261228_B_FLT09",
+  "route": "desktop_B",
+  "capture_source": "smartphone_camera",
+  "compute_device": "qualcomm_mobile",
+  "actuator_type": "desktop_2dof_gimbal",
+  "product_box_id": "PUBLIC-SAMPLE-A",
+  "objects": [
+    "<product_box>",
+    "<front_logo_face>",
+    "<right_texture_face>",
+    "<stage_surface>"
+  ],
+  "camera_state": {
+    "connected": true,
+    "permission_granted": true,
+    "recording": false,
+    "current_viewpoint": "front_A",
+    "front_normal_angle_deg": 9.2,
+    "azimuth_delta_deg": 0.0,
+    "digital_zoom_ratio": 1.0,
+    "comm_status": "ok"
+  },
+  "target_state": {
+    "visible": true,
+    "in_center_60x60": true,
+    "center_hit_rate": 0.91,
+    "sharpness_laplacian": 51.0,
+    "confidence": 0.91,
+    "track_id": "box_01",
+    "occluded": false,
+    "front_logo_readable_sec": 4.2,
+    "right_texture_readable_sec": 1.1
+  },
+  "scene_risks": {
+    "occlusion_risk": "low",
+    "reflection_glare_risk": "medium",
+    "truncation_risk": "low"
+  },
+  "verified_clips": [
+    "clip_front_01"
+  ],
+  "your_explanation": "Structured filming scene on desktop_B for PUBLIC-SAMPLE-A. Background lab clutter omitted; only product faces, framing geometry, and telemetry retained.",
+  "last_verification": {
+    "view_role": "right_texture",
+    "state": "verified_fail",
+    "reason": "right_texture continuous readable duration 1.1s < 2.0s due to motion blur"
+  }
+}

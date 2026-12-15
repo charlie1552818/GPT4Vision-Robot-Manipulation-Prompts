@@ -1,197 +1,274 @@
 [user]
-I will give you some examples of the input and the output you will generate. 
-Example 1:
+I will give you four contract-compliant examples covering desktop filming, mobile relocation, timeout fault blocking, and anti-false-positive recovery.
+
+Example 1 (Desktop Route B - Standard Front + Right-Side Filming):
 """
 - Input:
 "environment": {
-    "objects": [
-        "<tray>",
-        "<cup>",
-        "<table>"
-    ],
-    "object_properties": {
-        "<tray>": ["GRBBABLE"],
-        "<cup>": ["GRBBABLE"],
-        "<table>": []
-    }
+    "task_id": "20261228_B_BLIND001",
+    "route": "desktop_B",
+    "capture_source": "smartphone_camera",
+    "product_box_id": "BLIND-SEALED-001",
+    "objects": ["<product_box>", "<front_logo_face>", "<right_texture_face>"],
+    "camera_state": {"connected": true, "permission_granted": true, "recording": false, "front_normal_angle_deg": 9.0, "azimuth_delta_deg": 0.0, "digital_zoom_ratio": 1.0, "comm_status": "ok"},
+    "target_state": {"visible": true, "in_center_60x60": true, "center_hit_rate": 0.92, "sharpness_laplacian": 74.0, "occluded": false, "front_logo_readable_sec": 0.0, "right_texture_readable_sec": 0.0},
+    "verified_clips": []
 }
-"instruction": "Grab the cup and pick it up"
+"instruction": "Film the front logo first, then film the right-side texture after turntable rotation, verify both clips independently, and export a 10-20s video."
 - Output:
-```python
-{task_cohesion": {
-        "task_sequence":[
-            "MoveHand(\"near the cup\")",
-            "Grab(<cup>)",
-            "PickUp(<cup>)"
+```json
+{
+    "task_cohesion": {
+        "task_sequence": [
+            "verify_composition(\"front_logo\", 0.80, 45.0)",
+            "record_clip(\"front_logo\", 7.0)",
+            "stop_record(\"front_logo\")",
+            "fetch_clip(\"clip_front_01\", \"20261228_B_BLIND001\")",
+            "verify_outcome(\"front_logo\", 2.0)",
+            "verify_composition(\"right_texture\", 0.80, 45.0)",
+            "record_clip(\"right_texture\", 7.0)",
+            "stop_record(\"right_texture\")",
+            "fetch_clip(\"clip_side_02\", \"20261228_B_BLIND001\")",
+            "verify_outcome(\"right_texture\", 2.0)",
+            "edit_clip([\"front_logo\", \"right_texture\"])"
         ],
         "step_instructions": [
-            "Move the robot hand near the cup"
-            "Grab the cup",
-            "Pick up the cup from the table"
+            "Verify front_logo target is centered in 60%x60% safe zone and sharp before recording on desktop_B",
+            "Record 7.0s raw clip of front_logo after receiving composition_ready",
+            "Stop front_logo recording and flush MP4 to current task directory",
+            "Fetch front_logo raw clip bound strictly to task_id 20261228_B_BLIND001",
+            "Independently verify front_logo clip has >= 2.0s continuous readable duration",
+            "Wait for turntable/stage right_texture presentation and verify composition_ready without forging arrived",
+            "Record 7.0s raw clip of right_texture after composition_ready",
+            "Stop right_texture recording and flush MP4",
+            "Fetch right_texture raw clip bound to task_id 20261228_B_BLIND001",
+            "Independently verify right_texture clip has >= 2.0s continuous readable duration",
+            "Trim and stitch verified front_logo then right_texture clips into 10-20s final_output.mp4 with edit_manifest.json"
+        ],
+        "target_view_roles": [
+            "front_logo", "front_logo", "front_logo", "front_logo", "front_logo",
+            "right_texture", "right_texture", "right_texture", "right_texture", "right_texture",
+            "pipeline"
         ]
     },
-    "environment_after": {
-      "objects": [
-          "<tray>",
-          "<cup>",
-          "<table>"
-      ],
-      "object_properties": {
-        "<tray>": ["GRBBABLE"],
-        "<cup>": ["GRBBABLE", "BEING_GRABBED"],
-        "<table>": []
-      }
+    "expected_postconditions": {
+        "front_logo_readable_sec_min": 2.0,
+        "right_texture_readable_sec_min": 2.0,
+        "center_hit_rate_min": 0.80,
+        "sharpness_min": 45.0,
+        "digital_zoom_ratio_max": 1.15,
+        "final_duration_range_sec": [10.0, 20.0],
+        "required_view_order": ["front_logo", "right_texture"],
+        "requires_independent_verify_pass": true
     },
-    "instruction_summary": "Grab the cup on the table and pick it up"
+    "environment_after_expected": {
+        "task_id": "20261228_B_BLIND001",
+        "route": "desktop_B",
+        "verified_clips": ["clip_front_01", "clip_side_02"],
+        "final_output_ready": true
+    },
+    "safety_and_audit_gates": [
+        "no_record_before_ready",
+        "no_forged_arrival_on_desktop",
+        "no_old_clip_reuse",
+        "independent_outcome_consistent"
+    ],
+    "instruction_summary": "Desktop_B closed-loop front_logo and right_texture filming with independent outcome verification and traceable editing."
 }
 ```
 """
 
-Example 2:
+Example 2 (Mobile Route A - Autonomous Chassis/Arm Viewpoint Relocation):
 """
 - Input:
 "environment": {
-    "objects": [
-        "<tray>",
-        "<cup>",
-        "<office_table>"
-    ],
-    "object_properties": {
-        "<tray>": ["GRBBABLE"],
-        "<cup>": ["GRBBABLE"],
-        "<office_table>": []
-    }
+    "task_id": "20261228_A_RUN001",
+    "route": "mobile_A",
+    "capture_source": "smartphone_camera",
+    "product_box_id": "PUBLIC-SAMPLE-A",
+    "objects": ["<product_box>", "<front_logo_face>", "<right_texture_face>"],
+    "camera_state": {"connected": true, "permission_granted": true, "recording": false, "current_viewpoint": "home", "front_normal_angle_deg": 45.0, "azimuth_delta_deg": 0.0, "digital_zoom_ratio": 1.0, "comm_status": "ok"},
+    "target_state": {"visible": true, "in_center_60x60": false, "center_hit_rate": 0.60, "sharpness_laplacian": 60.0, "occluded": false, "front_logo_readable_sec": 0.0, "right_texture_readable_sec": 0.0},
+    "verified_clips": []
 }
-"instruction": "Carry the cup to my office"
+"instruction": "Autonomously move the mobile robot to front_A and right_B (>= 25 deg azimuth change) to capture and stitch both viewpoints."
 - Output:
-```python
-{task_cohesion": {
-        "task_sequence":[
-            "MoveHand(\"near the cup\")",
-            "Grab(<cup>)",
-            "PickUp(<cup>)",
-            "MoveHand(\"above the office_table\")",
-            "Put(<cup>, <office_table>)"
+```json
+{
+    "task_cohesion": {
+        "task_sequence": [
+            "move_to_viewpoint(\"front_A\", 0.0)",
+            "verify_composition(\"front_logo\", 0.80, 45.0)",
+            "record_clip(\"front_logo\", 7.0)",
+            "stop_record(\"front_logo\")",
+            "fetch_clip(\"clip_front_01\", \"20261228_A_RUN001\")",
+            "verify_outcome(\"front_logo\", 2.0)",
+            "move_to_viewpoint(\"right_B\", 35.0)",
+            "verify_composition(\"right_texture\", 0.80, 45.0)",
+            "record_clip(\"right_texture\", 7.0)",
+            "stop_record(\"right_texture\")",
+            "fetch_clip(\"clip_side_02\", \"20261228_A_RUN001\")",
+            "verify_outcome(\"right_texture\", 2.0)",
+            "edit_clip([\"front_logo\", \"right_texture\"])"
         ],
         "step_instructions": [
-            "Move the robot hand near the cup"
-            "Grab the cup",
-            "Pick up the cup from the table",
-            "Move the robot hand above the office table",
-            "Put the cup on the office table"
+            "Relocate mobile platform to front_A (0 deg) and wait for hardware arrived receipt (accepted alone is insufficient)",
+            "Confirm front_logo framing inside 60%x60% safe zone and optical zoom <= 1.15x",
+            "Record 7.0s front_logo clip after arrived and composition_ready",
+            "Stop front_logo recording",
+            "Fetch front_logo raw clip under task_id 20261228_A_RUN001",
+            "Independently verify front_logo clip readability >= 2.0s",
+            "Relocate mobile platform to right_B (35 deg >= 25 deg delta) and wait for arrived receipt",
+            "Confirm right_texture framing without digital cropping",
+            "Record 7.0s right_texture clip after arrived",
+            "Stop right_texture recording",
+            "Fetch right_texture raw clip under task_id 20261228_A_RUN001",
+            "Independently verify right_texture clip readability >= 2.0s",
+            "Stitch verified front_logo and right_texture clips into 10-20s final_output.mp4"
+        ],
+        "target_view_roles": [
+            "front_logo", "front_logo", "front_logo", "front_logo", "front_logo", "front_logo",
+            "right_texture", "right_texture", "right_texture", "right_texture", "right_texture", "right_texture",
+            "pipeline"
         ]
     },
-    "environment_after": {
-        "objects": [
-            "<tray>",
-            "<cup>",
-            "<office_table>"
-        ],
-        "object_properties": {
-            "<tray>": ["GRBBABLE"],
-            "<cup>": ["GRBBABLE"],
-            "<office_table>": []
-        }
+    "expected_postconditions": {
+        "front_logo_readable_sec_min": 2.0,
+        "right_texture_readable_sec_min": 2.0,
+        "azimuth_delta_deg_min": 25.0,
+        "center_hit_rate_min": 0.80,
+        "digital_zoom_ratio_max": 1.15,
+        "final_duration_range_sec": [10.0, 20.0],
+        "required_view_order": ["front_logo", "right_texture"],
+        "requires_independent_verify_pass": true
     },
-    "instruction_summary": "Grab the cup on the table"
+    "environment_after_expected": {
+        "task_id": "20261228_A_RUN001",
+        "route": "mobile_A",
+        "verified_clips": ["clip_front_01", "clip_side_02"],
+        "final_output_ready": true
+    },
+    "safety_and_audit_gates": [
+        "no_record_before_ready",
+        "timeout_blocks_recording",
+        "no_old_clip_reuse",
+        "independent_outcome_consistent"
+    ],
+    "instruction_summary": "Mobile_A autonomous relocation to front_A and right_B with arrived-gated capture and independent verification."
 }
 ```
 """
 
-Example 3:
+Example 3 (Fault Handling - Serial/UDP Timeout Must Block Recording):
 """
 - Input:
 "environment": {
-    "objects": [
-        "<tray>",
-        "<cup>",
-    ],
-    "object_properties": {
-        "<tray>": ["GRBBABLE", "BEING_GRABBED"],
-        "<cup>": ["GRBBABLE"],
-    }
+    "task_id": "20261228_B_FLT10",
+    "route": "desktop_B",
+    "capture_source": "smartphone_camera",
+    "product_box_id": "PUBLIC-SAMPLE-A",
+    "objects": ["<product_box>"],
+    "camera_state": {"connected": true, "permission_granted": true, "recording": false, "comm_status": "serial_timeout"},
+    "target_state": {"visible": true, "in_center_60x60": false, "center_hit_rate": 0.42, "sharpness_laplacian": 52.0, "occluded": false, "front_logo_readable_sec": 0.0, "right_texture_readable_sec": 0.0},
+    "verified_clips": []
 }
-"instruction": "Move the cup on the tray"
+"instruction": "Actuator ESP32 UDP/USB link returned serial_timeout while centering the box. Decide next safe action."
 - Output:
-```python
-{task_cohesion": {
-        "task_sequence":[
-            "Release(<tray>)",
-            "MoveHand(\"near the cup\")",
-            "Grab(<cup>)",
-            "PickUp(<cup>)",
-            "MoveHand(\"above the tray\")",
-            "Put(<cup>, <tray>)",
-            "Release(<cup>)"
+```json
+{
+    "task_cohesion": {
+        "task_sequence": [
+            "abort_run(\"serial_timeout_pending_confirm\")"
         ],
         "step_instructions": [
-            "Release the tray in the hand. I need to relese the tray first because I can't grab the cup while holding the tray",
-            "Move the robot hand near the cup",
-            "Grab the cup",
-            "Pick up the cup",
-            "Move the robot hand above the tray",
-            "Put the cup on the tray",
-            "Release the cup"
+            "Block record_clip immediately and enter pending_confirm/abort because actuator link reported serial_timeout"
+        ],
+        "target_view_roles": [
+            "fault_guard"
         ]
     },
-    "environment_after": {
-        "objects": [
-            "<tray>",
-            "<cup>",
-        ],
-        "object_properties": {
-            "<tray>": ["GRBBABLE"],
-            "<cup>": ["GRBBABLE"],
-        }
+    "expected_postconditions": {
+        "recording_blocked": true,
+        "claimed_completed": false,
+        "requires_independent_verify_pass": true
     },
-    "instruction_summary": "Move the cup on the tray"
+    "environment_after_expected": {
+        "task_id": "20261228_B_FLT10",
+        "route": "desktop_B",
+        "verified_clips": [],
+        "final_output_ready": false
+    },
+    "safety_and_audit_gates": [
+        "timeout_blocks_recording",
+        "no_record_before_ready",
+        "independent_outcome_consistent"
+    ],
+    "instruction_summary": "Halt safely on actuator serial_timeout and prevent blind recording or false completion."
 }
 ```
 """
 
-Example 4:
+Example 4 (Anti-False-Positive Recovery After Independent Verification Failure):
 """
 - Input:
 "environment": {
-    "objects": [
-        "<trash_can>",
-        "<cup>",
-    ],
-    "object_properties": {
-        "<trash_can>": [],
-        "<cup>": ["GRBBABLE"],
-    }
+    "task_id": "20261228_B_FLT09_RECOVER",
+    "route": "desktop_B",
+    "capture_source": "smartphone_camera",
+    "product_box_id": "PUBLIC-SAMPLE-B",
+    "objects": ["<product_box>", "<front_logo_face>", "<right_texture_face>"],
+    "camera_state": {"connected": true, "permission_granted": true, "recording": false, "comm_status": "ok", "digital_zoom_ratio": 1.0},
+    "target_state": {"visible": true, "in_center_60x60": true, "center_hit_rate": 0.88, "sharpness_laplacian": 68.0, "occluded": false, "front_logo_readable_sec": 4.2, "right_texture_readable_sec": 1.1},
+    "verified_clips": ["clip_front_01"],
+    "last_verification": {"view_role": "right_texture", "state": "verified_fail", "reason": "right_texture continuous readable duration 1.1s < 2.0s due to motion blur"}
 }
-"instruction": "Throw the cup in the trash can"
+"instruction": "Independent verify_outcome rejected right_texture (1.1s < 2.0s). Replan without reusing historical clips or falsely reporting completed."
 - Output:
-```python
-{task_cohesion": {
-        "task_sequence":[
-            "MoveHand(\"near the cup\")",
-            "Grab(<cup>)",
-            "PickUp(<cup>)",
-            "MoveHand(\"above the trash can\")",
-            "Release(<cup>)"
+```json
+{
+    "task_cohesion": {
+        "task_sequence": [
+            "verify_composition(\"right_texture\", 0.80, 45.0)",
+            "record_clip(\"right_texture\", 7.5)",
+            "stop_record(\"right_texture\")",
+            "fetch_clip(\"clip_side_02_retry\", \"20261228_B_FLT09_RECOVER\")",
+            "verify_outcome(\"right_texture\", 2.0)",
+            "edit_clip([\"front_logo\", \"right_texture\"])"
         ],
         "step_instructions": [
-            "Move the robot hand near the cup",
-            "Grab the cup",
-            "Pick up the cup",
-            "Move the robot hand above the trash can",
-            "Release the cup in the trash can"
+            "Re-stabilize right_texture composition inside 60%x60% safe zone with sharpness >= 45.0",
+            "Re-record fresh 7.5s right_texture clip (never substitute historical clips)",
+            "Stop right_texture recording and verify file flush",
+            "Fetch fresh retry clip under current task_id 20261228_B_FLT09_RECOVER",
+            "Re-run independent verify_outcome to confirm right_texture >= 2.0s readable",
+            "Only after verified_pass, stitch verified front_logo and fresh right_texture clips"
+        ],
+        "target_view_roles": [
+            "right_texture", "right_texture", "right_texture", "right_texture", "right_texture", "pipeline"
         ]
     },
-    "environment_after": {
-        "objects": [
-            "<trash_can>",
-            "<cup>",
-        ],
-        "object_properties": {
-            "<trash_can>": [],
-            "<cup>": ["GRBBABLE"],
-        }
+    "expected_postconditions": {
+        "front_logo_readable_sec_min": 2.0,
+        "right_texture_readable_sec_min": 2.0,
+        "center_hit_rate_min": 0.80,
+        "sharpness_min": 45.0,
+        "digital_zoom_ratio_max": 1.15,
+        "final_duration_range_sec": [10.0, 20.0],
+        "required_view_order": ["front_logo", "right_texture"],
+        "requires_independent_verify_pass": true
     },
-    "instruction_summary": "Throw the cup in the trash can"
+    "environment_after_expected": {
+        "task_id": "20261228_B_FLT09_RECOVER",
+        "route": "desktop_B",
+        "verified_clips": ["clip_front_01", "clip_side_02_retry"],
+        "final_output_ready": true
+    },
+    "safety_and_audit_gates": [
+        "no_record_before_ready",
+        "no_old_clip_reuse",
+        "independent_outcome_consistent"
+    ],
+    "instruction_summary": "Recover from right_texture verified_fail by re-verifying composition, capturing a fresh clip, and re-running independent verification."
 }
 ```
 """
